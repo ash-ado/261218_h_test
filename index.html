@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>피치로그 - 나의 건강 기록</title>
+  <style>
+    :root {
+      --bg-outer: #F6EFEF;
+      --bg-app: #FFF9F9;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FFF0F3;
+      --bg-input: #FAF6F7;
+      --coral: #FF6B8B;
+      --coral-dark: #E85373;
+      --coral-light: #FF9EB5;
+      --peach: #FFA07A;
+      --mint: #38B2AC;
+      --blue: #5B8DEF;
+      --purple: #9B72CF;
+      --period-edge: #D92647;
+      --period-mid: #FFD9E0;
+      --text-main: #2D2427;
+      --text-sub: #7A6B70;
+      --text-muted: #A99BA0;
+      --border: #F2E4E7;
+      --danger: #E03E52;
+      --danger-bg: #FFF0F1;
+      --success: #2EA06F;
+      --success-bg: #EDFBF4;
+      --radius-card: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 4px 16px rgba(255, 107, 139, 0.08);
+      --shadow-nav: 0 -4px 20px rgba(45, 36, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 32px rgba(45, 36, 39, 0.08);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 249, 249, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FF758F 0%, #FFA3B5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(255, 117, 143, 0.28);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+      margin-top: -1px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 16px 16px 94px;
+      overflow-y: auto;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Common */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--coral-dark);
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 12px 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+    }
+
+    .summary-label {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .summary-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 4px 0 2px;
+      letter-spacing: -0.4px;
+    }
+
+    .summary-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .summary-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(255, 107, 139, 0.25);
+    }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 180px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-empty {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+    }
+
+    .chart-tooltip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .chart-tooltip.muted {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* Input Tab */
+    .segment-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .segment-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border-radius: 14px;
+      padding: 10px 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--bg-soft);
+      border-color: var(--coral);
+      color: var(--coral-dark);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--coral);
+      background: #fff;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tag-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tag-group-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag-chip {
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .tag-chip.active {
+      background: #fff;
+      color: var(--text-main);
+      border-color: currentColor;
+      box-shadow: 0 2px 6px rgba(45, 36, 39, 0.06);
+    }
+
+    .chart-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .tag-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tag-btn.active {
+      border-color: var(--coral);
+      background: var(--bg-soft);
+      color: var(--coral-dark);
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #FF6B8B 0%, #FF8DA6 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 107, 139, 0.28);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .alert-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert-box.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FFD0D6;
+    }
+
+    .alert-box.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #BFEFD9;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-month {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px 0;
+    }
+
+    .cal-cell {
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cal-cell.other-month {
+      opacity: 0.32;
+    }
+
+    .cal-cell.period-mid {
+      background: var(--period-mid);
+    }
+
+    .cal-cell.period-start-bg {
+      background: linear-gradient(90deg, transparent 50%, var(--period-mid) 50%);
+    }
+
+    .cal-cell.period-end-bg {
+      background: linear-gradient(90deg, var(--period-mid) 50%, transparent 50%);
+    }
+
+    .cal-day-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.1s ease;
+    }
+
+    .cal-cell.period-edge .cal-day-num {
+      background: var(--period-edge);
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(217, 38, 71, 0.32);
+    }
+
+    .cal-cell.selected .cal-day-num {
+      outline: 2px solid var(--text-main);
+      outline-offset: 1px;
+    }
+
+    .cal-cell.today:not(.period-edge) .cal-day-num {
+      color: var(--coral-dark);
+      font-weight: 800;
+      background: var(--bg-soft);
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 2px;
+      height: 5px;
+      margin-top: 1px;
+      z-index: 2;
+    }
+
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+    }
+
+    /* Record List */
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .record-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .record-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .record-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: #FFD5DA;
+      background: var(--danger-bg);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 0;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--coral-dark);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 36, 39, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 26px;
+      max-height: 86vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .disclaimer-box {
+      background: #FFF6EA;
+      border: 1px solid #FFE2BD;
+      color: #8A5416;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    /* Injection Card & Stepper */
+    .inj-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF6FF 100%);
+      border: 1px solid #EADCF8;
+    }
+
+    .badge-purple {
+      background: #F1E8FC;
+      color: #6E42B3;
+    }
+
+    .badge-warn {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .badge-today {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .inj-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .inj-cycle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #EADCF8;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .inj-cycle-input {
+      width: 58px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #DEC9F5;
+      background: #fff;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .inj-recent-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stepper-btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--coral-dark);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.95);
+    }
+
+    .stepper-input {
+      text-align: center;
+      font-weight: 800;
+      font-size: 17px;
+      height: 46px;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    /* Home Status & Compact Badges */
+    .status-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
+      align-self: flex-start;
+    }
+
+    .status-normal {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-warn {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .home-compact-badge {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border-radius: var(--radius-card);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF6FF 100%);
+      border: 1px solid #EADCF8;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .home-compact-badge:active {
+      transform: scale(0.99);
+    }
+
+    .med-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .med-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .med-check-item.done {
+      background: var(--success-bg);
+    }
+
+    .med-check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .med-check-box {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .home-disclaimer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 10px 0 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      min-width: 64px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill-btn.active {
+      border-color: var(--coral);
+      background: var(--bg-soft);
+      color: var(--coral-dark);
+    }
+
+    .cal-note-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cal-note-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      resize: none;
+      outline: none;
+    }
+
+    .cal-note-textarea:focus {
+      border-color: var(--coral);
+      background: #fff;
+    }
+
+    .cal-note-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🍑</div>
+        <div>
+          <span class="brand-title">피치로그</span>
+          <span class="brand-sub">나의 일상 건강 수첩</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn" type="button">⚙️ 설정/백업</button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: 홈 -->
+      <section class="tab-panel active" id="tab-home">
+        <div class="summary-grid" id="homeSummaryGrid"></div>
+
+        <div id="homeInjectionBadgeWrap"></div>
+
+        <div id="homePeriodBadgeWrap"></div>
+
+        <div class="card" id="homeMedCard" style="display:none;"></div>
+
+        <p class="home-disclaimer">개인 기록용이며 의료 진단이 아닙니다.</p>
+      </section>
+
+      <!-- TAB 2: 입력 -->
+      <section class="tab-panel" id="tab-input">
+        <div class="segment-tabs" id="inputMainTabs">
+          <button class="segment-btn active" data-sub="health" type="button">🩺<span>건강 수치</span></button>
+          <button class="segment-btn" data-sub="injection" type="button">💉<span>주사제</span></button>
+          <button class="segment-btn" data-sub="medication" type="button">💊<span>먹는 약</span></button>
+          <button class="segment-btn" data-sub="period" type="button">🌸<span>생리</span></button>
+        </div>
+
+        <!-- 입력 서브1: 건강 수치 -->
+        <div class="input-subpanel" id="sub-health">
+          <div class="card">
+            <div class="pill-row" id="healthTypePills">
+              <button type="button" class="pill-btn active" data-type="glucose">🩸 혈당</button>
+              <button type="button" class="pill-btn" data-type="weight">⚖️ 몸무게</button>
+              <button type="button" class="pill-btn" data-type="bp">💓 혈압</button>
+            </div>
+
+            <div id="inputAlert" class="alert-box"></div>
+
+            <!-- 혈당 폼 -->
+            <form id="form-glucose" class="input-form">
+              <div class="form-group">
+                <label class="form-label">측정일</label>
+                <input type="date" class="form-input" id="glucoseDate" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">측정 시점</label>
+                <div class="tag-group tag-group-3" id="glucoseTagGroup">
+                  <button type="button" class="tag-btn active" data-tag="공복">공복</button>
+                  <button type="button" class="tag-btn" data-tag="식전">식전</button>
+                  <button type="button" class="tag-btn" data-tag="식후">식후</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">혈당 수치 (mg/dL)</label>
+                <input type="number" inputmode="decimal" class="form-input" id="glucoseValue" placeholder="예: 98" />
+              </div>
+              <button type="submit" class="primary-btn">혈당 저장하기</button>
+            </form>
+
+            <!-- 몸무게 폼 -->
+            <form id="form-weight" class="input-form" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">측정일</label>
+                <input type="date" class="form-input" id="weightDate" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">몸무게 (kg)</label>
+                <input type="number" step="0.1" inputmode="decimal" class="form-input" id="weightValue" placeholder="예: 56.4" />
+              </div>
+              <button type="submit" class="primary-btn">몸무게 저장하기</button>
+            </form>
+
+            <!-- 혈압 폼 -->
+            <form id="form-bp" class="input-form" style="display:none;">
+              <div class="form-group">
+                <label class="form-label">측정일</label>
+                <input type="date" class="form-input" id="bpDate" required />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">수축기 (mmHg)</label>
+                  <input type="number" inputmode="numeric" class="form-input" id="bpSys" placeholder="예: 118" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">이완기 (mmHg)</label>
+                  <input type="number" inputmode="numeric" class="form-input" id="bpDia" placeholder="예: 76" />
+                </div>
+              </div>
+              <button type="submit" class="primary-btn">혈압 저장하기</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📝 최근 건강 수치</h2>
+              <span class="badge" id="recentCountBadge">0건</span>
+            </div>
+            <div id="recentRecordsList"></div>
+          </div>
+        </div>
+
+        <!-- 입력 서브2: 주사제 -->
+        <div class="input-subpanel" id="sub-injection" style="display:none;">
+          <div class="card inj-card" id="injectionSummaryCard"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">💉 주사 기록 추가</h2>
+            </div>
+            <div id="injectionTabAlert" class="alert-box"></div>
+            <form id="form-injection-tab">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">날짜</label>
+                  <input type="date" class="form-input" id="injTabDate" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">시간</label>
+                  <input type="time" class="form-input" id="injTabTime" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">주사 종류</label>
+                <select class="form-input" id="injTabSelect">
+                  <option value="마운자로">마운자로</option>
+                  <option value="위고비">위고비</option>
+                  <option value="__custom__">직접 입력</option>
+                </select>
+                <input type="text" class="form-input" id="injTabCustomName" placeholder="주사제 이름 입력" style="display:none; margin-top:8px;" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">용량 (mg)</label>
+                <div class="stepper-row">
+                  <button type="button" class="stepper-btn" id="injTabMinus">−</button>
+                  <input type="number" step="0.1" inputmode="decimal" class="form-input stepper-input" id="injTabDose" value="2.5" />
+                  <button type="button" class="stepper-btn" id="injTabPlus">+</button>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="injTabPrec" />
+                  <span>소수점 둘째자리 (0.01 단위)</span>
+                </label>
+              </div>
+              <button type="submit" class="primary-btn" style="background:linear-gradient(135deg, #9B72CF 0%, #B38EE0 100%); box-shadow:0 6px 16px rgba(155, 114, 207, 0.28);">주사 기록 저장하기</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📋 최근 주사 이력</h2>
+              <span class="badge badge-purple" id="injCountBadge">0건</span>
+            </div>
+            <div id="injHistoryList"></div>
+          </div>
+        </div>
+
+        <!-- 입력 서브3: 먹는 약 -->
+        <div class="input-subpanel" id="sub-medication" style="display:none;">
+          <div class="card" id="medTabTodayCard" style="display:none;"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">💊 먹는 약 등록</h2>
+            </div>
+            <div id="medAlert" class="alert-box"></div>
+            <form id="form-medication">
+              <div class="form-group">
+                <label class="form-label">약 이름</label>
+                <input type="text" class="form-input" id="medName" placeholder="예: 메트포르민, 비타민 D" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">용량 / 메모 (선택)</label>
+                <input type="text" class="form-input" id="medMemo" placeholder="예: 500mg 1정" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">복용 시간대</label>
+                <div class="pill-row" id="medTimePills">
+                  <button type="button" class="pill-btn active" data-time="아침">아침</button>
+                  <button type="button" class="pill-btn" data-time="점심">점심</button>
+                  <button type="button" class="pill-btn" data-time="저녁">저녁</button>
+                  <button type="button" class="pill-btn" data-time="취침 전">취침 전</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">복용 기간 설정</label>
+                <div class="pill-row" id="medPeriodModePills">
+                  <button type="button" class="pill-btn active" data-mode="ongoing">상시 복용</button>
+                  <button type="button" class="pill-btn" data-mode="days">복용 일수</button>
+                  <button type="button" class="pill-btn" data-mode="range">기간(시작~종료)</button>
+                </div>
+                <div id="medRangeFields" class="form-row" style="display:none;">
+                  <div>
+                    <label class="form-label" style="font-size:12px;">시작일</label>
+                    <input type="date" class="form-input" id="medRangeStart" />
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size:12px;">종료일</label>
+                    <input type="date" class="form-input" id="medRangeEnd" />
+                  </div>
+                </div>
+                <div id="medDaysFields" class="form-row" style="display:none;">
+                  <div>
+                    <label class="form-label" style="font-size:12px;">시작일</label>
+                    <input type="date" class="form-input" id="medDaysStart" />
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size:12px;">복용 일수 (일)</label>
+                    <input type="number" min="1" max="365" class="form-input" id="medDaysCount" value="3" />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="primary-btn">먹는 약 추가하기</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📝 등록된 먹는 약</h2>
+              <span class="badge" id="medCountBadge">0개</span>
+            </div>
+            <div id="medicationsList"></div>
+          </div>
+        </div>
+
+        <!-- 입력 서브4: 생리 -->
+        <div class="input-subpanel" id="sub-period" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🌸 생리 시작 / 종료 기록</h2>
+              <span class="badge" id="periodStatusBadge">대기 중</span>
+            </div>
+            <div id="periodAlert" class="alert-box"></div>
+
+            <form id="form-period-start" style="margin-bottom:14px;">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">생리 시작일</label>
+                <input type="date" class="form-input" id="periodStart" required />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">생리량 (선택)</label>
+                <div class="pill-row" id="periodFlowPills" style="margin-bottom:0;">
+                  <button type="button" class="pill-btn" data-flow="low">적음</button>
+                  <button type="button" class="pill-btn" data-flow="medium">보통</button>
+                  <button type="button" class="pill-btn" data-flow="high">많음</button>
+                </div>
+              </div>
+              <button type="submit" class="primary-btn">생리 시작 저장</button>
+            </form>
+
+            <div class="divider"></div>
+
+            <form id="form-period-end">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">생리 종료일</label>
+                <input type="date" class="form-input" id="periodEnd" required />
+              </div>
+              <button type="submit" class="secondary-btn" style="border-color:var(--coral); color:var(--coral-dark);">생리 종료 저장</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📋 최근 생리 기록</h2>
+              <span class="badge" id="periodCountBadge">0건</span>
+            </div>
+            <div id="periodHistoryList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 추이 -->
+      <section class="tab-panel" id="tab-trends">
+        <div class="filter-bar" id="periodFilter">
+          <button class="filter-btn active" data-days="7" type="button">7일</button>
+          <button class="filter-btn" data-days="30" type="button">30일</button>
+          <button class="filter-btn" data-days="90" type="button">90일</button>
+          <button class="filter-btn" data-days="all" type="button">전체</button>
+        </div>
+
+        <!-- 혈당 그래프 -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h2 class="card-title">🩸 혈당 추이</h2>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#3B82F6;"></i>공복</span>
+              <span><i class="legend-dot" style="background:#EAB308;"></i>식전</span>
+              <span><i class="legend-dot" style="background:#22C55E;"></i>식후</span>
+              <span><i class="legend-dot" style="background:#EF4444;"></i>이탈</span>
+            </div>
+          </div>
+          <div class="chip-row" id="glucoseFilterChips">
+            <button type="button" class="tag-chip active" data-tag="공복" style="color:#3B82F6;"><i class="legend-dot" style="background:#3B82F6; margin-right:0;"></i>공복</button>
+            <button type="button" class="tag-chip active" data-tag="식전" style="color:#CA8A04;"><i class="legend-dot" style="background:#EAB308; margin-right:0;"></i>식전</button>
+            <button type="button" class="tag-chip active" data-tag="식후" style="color:#16A34A;"><i class="legend-dot" style="background:#22C55E; margin-right:0;"></i>식후</button>
+          </div>
+          <div class="chart-wrap" id="glucoseChart"></div>
+          <div class="chart-tooltip muted" id="glucoseTooltip">그래프의 포인트를 터치/클릭하면 수치가 표시됩니다.</div>
+          <div class="chart-note">태그 색상은 구분용이며 빨간 테두리·배지는 참고 범위 이탈 표시입니다. 일반적인 참고 기준이며 의료 진단이 아닙니다.</div>
+        </div>
+
+        <!-- 몸무게 그래프 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">⚖️ 몸무게 추이</h2>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#2EA06F;"></i>정상</span>
+              <span><i class="legend-dot" style="background:#E03E52;"></i>확인 필요</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="weightChart"></div>
+          <div class="chart-tooltip muted" id="weightTooltip">그래프의 포인트를 터치/클릭하면 수치가 표시됩니다.</div>
+        </div>
+
+        <!-- 혈압 그래프 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💓 혈압 추이</h2>
+            <div class="legend-row">
+              <span><i class="legend-dot" style="background:#E85373;"></i>수축기</span>
+              <span><i class="legend-dot" style="background:#5B8DEF;"></i>이완기</span>
+              <span><i class="legend-dot" style="background:#2EA06F;"></i>정상</span>
+              <span><i class="legend-dot" style="background:#E03E52;"></i>이탈</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="bpChart"></div>
+          <div class="chart-tooltip muted" id="bpTooltip">그래프의 포인트를 터치/클릭하면 수치가 표시됩니다.</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 캘린더 -->
+      <section class="tab-panel" id="tab-calendar">
+        <div class="card">
+          <div class="cal-header">
+            <div class="cal-month" id="calMonthLabel"></div>
+            <div class="cal-nav">
+              <button class="cal-nav-btn" id="calPrevBtn" type="button">◀</button>
+              <button class="cal-nav-btn" id="calTodayBtn" type="button">오늘</button>
+              <button class="cal-nav-btn" id="calNextBtn" type="button">▶</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span style="color:#E05268;">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#5B8DEF;">토</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="legend-row" style="margin-top:12px; justify-content:center; flex-wrap:wrap;">
+            <span><i class="legend-dot" style="background:#D92647;"></i>생리 시작/종료일</span>
+            <span><i class="legend-dot" style="background:#FFD9E0;"></i>생리 기간</span>
+            <span><i class="legend-dot" style="background:#FF6B8B;"></i>혈당</span>
+            <span><i class="legend-dot" style="background:#38B2AC;"></i>몸무게</span>
+            <span><i class="legend-dot" style="background:#5B8DEF;"></i>혈압</span>
+            <span><i class="legend-dot" style="background:#9B72CF;"></i>주사제</span>
+            <span><i class="legend-dot" style="background:#F59E0B;"></i>메모</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="selectedDateTitle">📅 날짜 선택</h2>
+            <button class="mini-btn" id="quickAddForDateBtn" type="button">+ 이 날짜에 추가</button>
+          </div>
+          <div id="selectedDateRecords"></div>
+          <div id="selectedDateFlowWrap"></div>
+          <div class="cal-note-box">
+            <label class="form-label" style="font-size:12.5px; margin-bottom:6px;">📝 날짜 메모 (최대 200자)</label>
+            <textarea id="calNoteInput" class="cal-note-textarea" maxlength="200" rows="2" placeholder="컨디션, 증상 등 짧은 메모를 남기세요."></textarea>
+            <div class="cal-note-actions">
+              <button type="button" class="mini-btn danger" id="calNoteDelBtn" style="display:none;">삭제</button>
+              <button type="button" class="mini-btn" id="calNoteSaveBtn" style="background:var(--coral); color:#fff; border-color:var(--coral);">메모 저장</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" type="button">
+        <span class="nav-icon">🏠</span>
+        <span>홈</span>
+      </button>
+      <button class="nav-btn" data-tab="input" type="button">
+        <span class="nav-icon">✏️</span>
+        <span>입력</span>
+      </button>
+      <button class="nav-btn" data-tab="trends" type="button">
+        <span class="nav-icon">📈</span>
+        <span>추이</span>
+      </button>
+      <button class="nav-btn" data-tab="calendar" type="button">
+        <span class="nav-icon">🗓️</span>
+        <span>캘린더</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings / Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 설정 및 데이터 백업</h3>
+        <button class="mini-btn" id="closeSettingsBtn" type="button">닫기</button>
+      </div>
+
+      <div id="settingsAlert" class="alert-box"></div>
+
+      <p style="font-size:13px; color:var(--text-sub); margin-top:0;">
+        모든 기록은 현재 브라우저의 <code>localStorage</code>에 자동 저장됩니다. 기기 변경이나 백업을 위해 JSON 파일로 내보내거나 가져올 수 있습니다.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="primary-btn" id="exportJsonBtn" type="button">📤 JSON 파일로 내보내기</button>
+        <button class="secondary-btn" id="importJsonTriggerBtn" type="button">📥 JSON 파일 가져오기</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="secondary-btn" id="loadSampleBtn" type="button" style="font-size:13px;">✨ 샘플 데이터 채우기</button>
+        <button class="secondary-btn" id="clearAllBtn" type="button" style="font-size:13px; color:var(--danger);">🗑️ 전체 초기화</button>
+      </div>
+
+      <div class="disclaimer-box">
+        ⚠️ 안내: 본 앱은 <strong>개인 기록용이며 의료 진단이 아닙니다.</strong> 건강 이상이 느껴지거나 정확한 의학적 판단이 필요한 경우 반드시 전문 의료진과 상담하세요.
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Record Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editModalTitle">기록 수정</h3>
+        <button class="mini-btn" id="closeEditBtn" type="button">닫기</button>
+      </div>
+      <div id="editAlert" class="alert-box"></div>
+      <div id="editFormContainer"></div>
+    </div>
+  </div>
+
+  <!-- Injection Input Modal -->
+  <div class="modal-backdrop" id="injectionModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">💉 주사제 기록</h3>
+        <button class="mini-btn" id="closeInjectionBtn" type="button">닫기</button>
+      </div>
+      <div id="injectionAlert" class="alert-box"></div>
+      <form id="form-injection">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">날짜</label>
+            <input type="date" class="form-input" id="injDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">시간</label>
+            <input type="time" class="form-input" id="injTime" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">주사 종류</label>
+          <select class="form-input" id="injTypeSelect">
+            <option value="마운자로">마운자로</option>
+            <option value="위고비">위고비</option>
+            <option value="__custom__">직접 입력</option>
+          </select>
+          <input type="text" class="form-input" id="injCustomName" placeholder="주사제 이름 입력" style="display:none; margin-top:8px;" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">용량 (mg)</label>
+          <div class="stepper-row">
+            <button type="button" class="stepper-btn" id="injDoseMinus">−</button>
+            <input type="number" step="0.1" inputmode="decimal" class="form-input stepper-input" id="injDose" value="2.5" />
+            <button type="button" class="stepper-btn" id="injDosePlus">+</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="injPrecisionCheck" />
+            <span>소수점 둘째자리 (0.01 단위)</span>
+          </label>
+        </div>
+        <button type="submit" class="primary-btn" style="background:linear-gradient(135deg, #9B72CF 0%, #B38EE0 100%); box-shadow:0 6px 16px rgba(155, 114, 207, 0.28);">주사 기록 저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'peachlog_health_data_v1';
+
+      // ---------- Date Helpers (Timezone-safe YYYY-MM-DD) ----------
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseDateStr(dateStr);
+        d.setDate(d.getDate() + delta);
+        return toDateStr(d);
+      }
+
+      function diffDaysInclusive(startStr, endStr) {
+        return Math.round((parseDateStr(endStr) - parseDateStr(startStr)) / 86400000) + 1;
+      }
+
+      const GLUCOSE_TAGS = {
+        '공복': { color: '#3B82F6', min: 70, max: 99, bandFill: 'rgba(59, 130, 246, 0.08)' },
+        '식전': { color: '#EAB308', min: 70, max: 129, bandFill: 'rgba(234, 179, 8, 0.09)' },
+        '식후': { color: '#22C55E', min: 70, max: 139, bandFill: 'rgba(34, 197, 94, 0.08)' }
+      };
+
+      function normalizeGlucose(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(g => ({
+          ...g,
+          tag: g && g.tag ? g.tag : '공복'
+        }));
+      }
+
+      const FLOW_LABELS = { low: '적음', medium: '보통', high: '많음' };
+      const FLOW_DOT_COLORS = { low: '#FDA4AF', medium: '#FB7185', high: '#BE123C' };
+
+      function normalizeCalendarNotes(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+        const clean = {};
+        Object.keys(obj).forEach(k => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof obj[k] === 'string') {
+            const trimmed = obj[k].trim().slice(0, 200);
+            if (trimmed) clean[k] = trimmed;
+          }
+        });
+        return clean;
+      }
+
+      function normalizePeriods(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(p => {
+          const endDate = p.endDate ? p.endDate : null;
+          const durationDays = (p.startDate && endDate)
+            ? (typeof p.durationDays === 'number' ? p.durationDays : diffDaysInclusive(p.startDate, endDate))
+            : null;
+          const flow = (p.flow === 'low' || p.flow === 'medium' || p.flow === 'high') ? p.flow : null;
+          return { ...p, endDate, durationDays, flow };
+        });
+      }
+
+      function normalizeMedications(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(m => {
+          const hasPeriodInfo = typeof m.isOngoing === 'boolean' || m.startDate || m.endDate;
+          if (!hasPeriodInfo) {
+            return { ...m, startDate: null, endDate: null, durationDays: null, isOngoing: true };
+          }
+          const isOngoing = Boolean(m.isOngoing);
+          if (isOngoing) {
+            return { ...m, startDate: null, endDate: null, durationDays: null, isOngoing: true };
+          }
+          const startDate = m.startDate || todayStr;
+          const endDate = m.endDate || startDate;
+          const durationDays = typeof m.durationDays === 'number' ? m.durationDays : diffDaysInclusive(startDate, endDate);
+          return { ...m, startDate, endDate, durationDays, isOngoing: false };
+        });
+      }
+
+      function isMedicationActiveOn(med, dateStr) {
+        if (med.isOngoing) return true;
+        if (med.startDate && med.endDate) return dateStr >= med.startDate && dateStr <= med.endDate;
+        if (med.startDate) return dateStr >= med.startDate;
+        return true;
+      }
+
+      function buildMedicationPeriod(mode, rangeStart, rangeEnd, daysStart, daysCount) {
+        if (mode === 'ongoing') {
+          return { ok: true, data: { startDate: null, endDate: null, durationDays: null, isOngoing: true } };
+        }
+        if (mode === 'days') {
+          const count = parseInt(daysCount, 10);
+          if (!daysStart) return { ok: false, error: '시작일을 선택해 주세요.' };
+          if (isNaN(count) || count < 1 || count > 365) return { ok: false, error: '복용 일수는 1일 이상 365일 이하로 입력해 주세요.' };
+          const endDate = addDays(daysStart, count - 1);
+          return { ok: true, data: { startDate: daysStart, endDate, durationDays: count, isOngoing: false } };
+        }
+        if (!rangeStart || !rangeEnd) return { ok: false, error: '시작일과 종료일을 모두 선택해 주세요.' };
+        if (rangeEnd < rangeStart) return { ok: false, error: '종료일은 시작일보다 빠를 수 없습니다. 날짜를 다시 확인해 주세요.' };
+        return {
+          ok: true,
+          data: {
+            startDate: rangeStart,
+            endDate: rangeEnd,
+            durationDays: diffDaysInclusive(rangeStart, rangeEnd),
+            isOngoing: false
+          }
+        };
+      }
+
+      function formatKoreanDate(dateStr) {
+        const d = parseDateStr(dateStr);
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+      }
+
+      function shortDate(dateStr) {
+        const [, m, d] = dateStr.split('-');
+        return `${Number(m)}/${Number(d)}`;
+      }
+
+      function genId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      const todayStr = toDateStr(new Date());
+
+      // ---------- Sample Data ----------
+      function createSampleData() {
+        const glucose = [];
+        const weight = [];
+        const bp = [];
+        const periods = [];
+
+        const sampleOffsets = [24, 21, 18, 15, 12, 9, 6, 4, 2, 0];
+        const gVals = [96, 128, 94, 134, 99, 121, 95, 118, 92, 97];
+        const gTags = ['공복', '식후', '공복', '식후', '공복', '식후', '공복', '식후', '공복', '공복'];
+        const wVals = [57.2, 57.0, 56.8, 56.9, 56.6, 56.4, 56.5, 56.2, 56.1, 56.0];
+        const sysVals = [122, 120, 118, 124, 119, 117, 121, 116, 118, 115];
+        const diaVals = [79, 78, 76, 80, 77, 75, 78, 74, 76, 74];
+
+        sampleOffsets.forEach((off, idx) => {
+          const date = addDays(todayStr, -off);
+          glucose.push({ id: genId() + 'g' + idx, date, tag: gTags[idx], value: gVals[idx] });
+          weight.push({ id: genId() + 'w' + idx, date, value: wVals[idx] });
+          bp.push({ id: genId() + 'b' + idx, date, systolic: sysVals[idx], diastolic: diaVals[idx] });
+        });
+
+        periods.push({
+          id: genId() + 'p1',
+          startDate: addDays(todayStr, -14),
+          endDate: addDays(todayStr, -10),
+          durationDays: 5,
+          flow: 'medium'
+        });
+
+        const injections = [
+          { id: genId() + 'i1', date: addDays(todayStr, -10), time: '09:00', name: '마운자로', dose: 2.5 },
+          { id: genId() + 'i2', date: addDays(todayStr, -3), time: '09:15', name: '마운자로', dose: 2.5 }
+        ];
+
+        const medications = [
+          { id: genId() + 'm1', name: '비타민 D', memo: '1000IU', timeOfDay: '아침', startDate: null, endDate: null, durationDays: null, isOngoing: true }
+        ];
+
+        return {
+          glucose,
+          weight,
+          bp,
+          periods,
+          periodFlows: {},
+          calendarNotes: {},
+          injections,
+          injectionCycleDays: 7,
+          medications,
+          medicationLogs: {}
+        };
+      }
+
+      // ---------- State & Storage ----------
+      let state = loadState();
+      let currentTab = 'home';
+      let currentInputSub = 'health';
+      let currentHealthType = 'glucose';
+      let currentGlucoseTag = '공복';
+      let activeGlucoseTags = new Set(['공복', '식전', '식후']);
+      let currentMedTime = '아침';
+      let currentMedPeriodMode = 'ongoing';
+      let currentPeriodFlow = null;
+      let currentPeriodFilter = '7';
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth();
+      let selectedCalDate = todayStr;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === null) {
+            const seed = createSampleData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          const cycle = parseInt(parsed.injectionCycleDays, 10);
+          return {
+            glucose: normalizeGlucose(parsed.glucose),
+            weight: Array.isArray(parsed.weight) ? parsed.weight : [],
+            bp: Array.isArray(parsed.bp) ? parsed.bp : [],
+            periods: normalizePeriods(parsed.periods),
+            periodFlows: (parsed.periodFlows && typeof parsed.periodFlows === 'object' && !Array.isArray(parsed.periodFlows)) ? parsed.periodFlows : {},
+            calendarNotes: normalizeCalendarNotes(parsed.calendarNotes),
+            injections: Array.isArray(parsed.injections) ? parsed.injections : [],
+            injectionCycleDays: (!isNaN(cycle) && cycle >= 1 && cycle <= 90) ? cycle : 7,
+            medications: normalizeMedications(parsed.medications),
+            medicationLogs: (parsed.medicationLogs && typeof parsed.medicationLogs === 'object' && !Array.isArray(parsed.medicationLogs)) ? parsed.medicationLogs : {}
+          };
+        } catch (e) {
+          return { glucose: [], weight: [], bp: [], periods: [], periodFlows: {}, calendarNotes: {}, injections: [], injectionCycleDays: 7, medications: [], medicationLogs: {} };
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // ---------- Validation ----------
+      function validateGlucose(date, value) {
+        if (!date) return '측정일을 선택해 주세요.';
+        if (isNaN(value) || value === null || value === '') return '혈당 수치를 입력해 주세요.';
+        if (value < 20 || value > 700) return '혈당 수치가 정상 입력 범위(20~700 mg/dL)를 벗어났습니다. 다시 확인해 주세요.';
+        return null;
+      }
+
+      function validateWeight(date, value) {
+        if (!date) return '측정일을 선택해 주세요.';
+        if (isNaN(value) || value === null || value === '') return '몸무게를 입력해 주세요.';
+        if (value < 15 || value > 300) return '몸무게가 정상 입력 범위(15~300 kg)를 벗어났습니다. 다시 확인해 주세요.';
+        return null;
+      }
+
+      function validateBP(date, sys, dia) {
+        if (!date) return '측정일을 선택해 주세요.';
+        if (isNaN(sys) || isNaN(dia)) return '수축기와 이완기 혈압을 모두 입력해 주세요.';
+        if (sys < 40 || sys > 300) return '수축기 혈압 범위(40~300 mmHg)를 벗어났습니다.';
+        if (dia < 20 || dia > 200) return '이완기 혈압 범위(20~200 mmHg)를 벗어났습니다.';
+        if (sys <= dia) return '수축기 혈압은 이완기 혈압보다 커야 합니다.';
+        return null;
+      }
+
+      function validatePeriod(startDate, endDate) {
+        if (!startDate || !endDate) return '시작일과 종료일을 모두 선택해 주세요.';
+        if (endDate < startDate) return '종료일은 시작일보다 빠를 수 없습니다. 날짜를 다시 확인해 주세요.';
+        return null;
+      }
+
+      function validateInjection(date, time, name, dose) {
+        if (!date) return '투여 날짜를 선택해 주세요.';
+        if (!time) return '투여 시간을 선택해 주세요.';
+        if (!name || !name.trim()) return '주사 종류를 입력해 주세요.';
+        if (isNaN(dose) || dose <= 0 || dose > 100) return '용량은 0보다 크고 100 mg 이하로 입력해 주세요.';
+        return null;
+      }
+
+      function bindDoseStepper(inputEl, minusBtn, plusBtn, checkEl) {
+        const getStep = () => (checkEl.checked ? 0.01 : 0.1);
+        const getDecimals = () => (checkEl.checked ? 2 : 1);
+        const syncStep = () => {
+          inputEl.step = String(getStep());
+          const val = parseFloat(inputEl.value);
+          if (!isNaN(val)) {
+            const factor = Math.pow(10, getDecimals());
+            inputEl.value = (Math.round(val * factor) / factor).toFixed(getDecimals());
+          }
+        };
+        checkEl.addEventListener('change', syncStep);
+        minusBtn.addEventListener('click', () => {
+          const step = getStep();
+          const dec = getDecimals();
+          const cur = parseFloat(inputEl.value) || 0;
+          const next = Math.max(step, cur - step);
+          inputEl.value = (Math.round(next * Math.pow(10, dec)) / Math.pow(10, dec)).toFixed(dec);
+        });
+        plusBtn.addEventListener('click', () => {
+          const step = getStep();
+          const dec = getDecimals();
+          const cur = parseFloat(inputEl.value) || 0;
+          const next = Math.min(100, cur + step);
+          inputEl.value = (Math.round(next * Math.pow(10, dec)) / Math.pow(10, dec)).toFixed(dec);
+        });
+        syncStep();
+      }
+
+      function showAlert(el, msg, type) {
+        el.className = 'alert-box ' + type;
+        el.textContent = msg;
+      }
+
+      function clearAlert(el) {
+        el.className = 'alert-box';
+        el.textContent = '';
+      }
+
+      // ---------- Normal Range Helpers ----------
+      function isGlucoseNormal(r) {
+        if (!r) return true;
+        const spec = GLUCOSE_TAGS[r.tag] || GLUCOSE_TAGS['공복'];
+        return r.value >= spec.min && r.value <= spec.max;
+      }
+
+      function isWeightNormal(r) {
+        if (!r) return true;
+        return r.value >= 35 && r.value <= 120;
+      }
+
+      function isBPNormal(r) {
+        if (!r) return true;
+        return r.systolic >= 90 && r.systolic <= 129 && r.diastolic >= 60 && r.diastolic <= 84;
+      }
+
+      // ---------- Navigation ----------
+      function switchInputSubTab(sub) {
+        currentInputSub = sub;
+        document.querySelectorAll('#inputMainTabs .segment-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.sub === sub);
+        });
+        document.querySelectorAll('.input-subpanel').forEach(p => {
+          p.style.display = p.id === 'sub-' + sub ? 'block' : 'none';
+        });
+        clearAlert(document.getElementById('inputAlert'));
+        clearAlert(document.getElementById('injectionTabAlert'));
+        clearAlert(document.getElementById('medAlert'));
+        clearAlert(document.getElementById('periodAlert'));
+        if (sub === 'health') renderRecentRecords();
+        if (sub === 'injection') renderInjectionTab();
+        if (sub === 'medication') renderMedicationsTab();
+        if (sub === 'period') renderPeriodHistory();
+      }
+
+      function switchTab(tab, subTab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'home') renderHome();
+        if (tab === 'input') switchInputSubTab(subTab || currentInputSub);
+        if (tab === 'trends') renderTrends();
+        if (tab === 'calendar') renderCalendar();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ---------- Input Tab Logic ----------
+      function initInputDefaults(dateOverride) {
+        const target = dateOverride || todayStr;
+        document.getElementById('glucoseDate').value = target;
+        document.getElementById('weightDate').value = target;
+        document.getElementById('bpDate').value = target;
+        document.getElementById('periodStart').value = target;
+        document.getElementById('periodEnd').value = target;
+        document.getElementById('medRangeStart').value = target;
+        document.getElementById('medRangeEnd').value = target;
+        document.getElementById('medDaysStart').value = target;
+        const now = new Date();
+        document.getElementById('injTabDate').value = target;
+        document.getElementById('injTabTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+      initInputDefaults();
+
+      document.querySelectorAll('#inputMainTabs .segment-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchInputSubTab(btn.dataset.sub));
+      });
+
+      document.querySelectorAll('#healthTypePills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentHealthType = btn.dataset.type;
+          document.querySelectorAll('#healthTypePills .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('#sub-health .input-form').forEach(f => f.style.display = 'none');
+          document.getElementById('form-' + currentHealthType).style.display = 'block';
+          clearAlert(document.getElementById('inputAlert'));
+        });
+      });
+
+      document.querySelectorAll('#medTimePills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMedTime = btn.dataset.time;
+          document.querySelectorAll('#medTimePills .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.querySelectorAll('#glucoseTagGroup .tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentGlucoseTag = btn.dataset.tag;
+          document.querySelectorAll('#glucoseTagGroup .tag-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      const inputAlert = document.getElementById('inputAlert');
+
+      document.getElementById('form-glucose').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('glucoseDate').value;
+        const val = parseFloat(document.getElementById('glucoseValue').value);
+        const err = validateGlucose(date, val);
+        if (err) return showAlert(inputAlert, err, 'error');
+        state.glucose.push({ id: genId(), date, tag: currentGlucoseTag, value: Math.round(val) });
+        saveState();
+        document.getElementById('glucoseValue').value = '';
+        showAlert(inputAlert, '혈당 기록이 저장되었습니다.', 'success');
+        renderRecentRecords();
+      });
+
+      document.getElementById('form-weight').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('weightDate').value;
+        const val = parseFloat(document.getElementById('weightValue').value);
+        const err = validateWeight(date, val);
+        if (err) return showAlert(inputAlert, err, 'error');
+        state.weight.push({ id: genId(), date, value: Math.round(val * 10) / 10 });
+        saveState();
+        document.getElementById('weightValue').value = '';
+        showAlert(inputAlert, '몸무게 기록이 저장되었습니다.', 'success');
+        renderRecentRecords();
+      });
+
+      document.getElementById('form-bp').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('bpDate').value;
+        const sys = parseInt(document.getElementById('bpSys').value, 10);
+        const dia = parseInt(document.getElementById('bpDia').value, 10);
+        const err = validateBP(date, sys, dia);
+        if (err) return showAlert(inputAlert, err, 'error');
+        state.bp.push({ id: genId(), date, systolic: sys, diastolic: dia });
+        saveState();
+        document.getElementById('bpSys').value = '';
+        document.getElementById('bpDia').value = '';
+        showAlert(inputAlert, '혈압 기록이 저장되었습니다.', 'success');
+        renderRecentRecords();
+      });
+
+      document.querySelectorAll('#medPeriodModePills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMedPeriodMode = btn.dataset.mode;
+          document.querySelectorAll('#medPeriodModePills .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('medRangeFields').style.display = currentMedPeriodMode === 'range' ? 'grid' : 'none';
+          document.getElementById('medDaysFields').style.display = currentMedPeriodMode === 'days' ? 'grid' : 'none';
+        });
+      });
+
+      document.querySelectorAll('#periodFlowPills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.flow;
+          currentPeriodFlow = currentPeriodFlow === f ? null : f;
+          document.querySelectorAll('#periodFlowPills .pill-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.flow === currentPeriodFlow);
+          });
+        });
+      });
+
+      const periodAlert = document.getElementById('periodAlert');
+      document.getElementById('form-period-start').addEventListener('submit', e => {
+        e.preventDefault();
+        const startDate = document.getElementById('periodStart').value;
+        if (!startDate) return showAlert(periodAlert, '시작일을 선택해 주세요.', 'error');
+        const hasOngoing = state.periods.some(p => !p.endDate);
+        if (hasOngoing) {
+          return showAlert(periodAlert, '이미 진행 중인 생리 기록이 있습니다. 종료일을 먼저 입력해 주세요.', 'error');
+        }
+        state.periods.push({ id: genId(), startDate, endDate: null, durationDays: null, flow: currentPeriodFlow });
+        if (currentPeriodFlow) {
+          state.periodFlows[startDate] = currentPeriodFlow;
+        }
+        saveState();
+        showAlert(periodAlert, '생리 시작일이 저장되었습니다. (진행 중)', 'success');
+        renderPeriodHistory();
+      });
+
+      document.getElementById('form-period-end').addEventListener('submit', e => {
+        e.preventDefault();
+        const endDate = document.getElementById('periodEnd').value;
+        if (!endDate) return showAlert(periodAlert, '종료일을 선택해 주세요.', 'error');
+        const ongoingList = state.periods.filter(p => !p.endDate).sort((a, b) => b.startDate.localeCompare(a.startDate));
+        const ongoing = ongoingList[0];
+        if (!ongoing) {
+          return showAlert(periodAlert, '진행 중인 생리 기록이 없습니다. 시작일을 먼저 저장해 주세요.', 'error');
+        }
+        if (endDate < ongoing.startDate) {
+          return showAlert(periodAlert, '종료일은 시작일보다 빠를 수 없습니다. 날짜를 다시 확인해 주세요.', 'error');
+        }
+        ongoing.endDate = endDate;
+        ongoing.durationDays = diffDaysInclusive(ongoing.startDate, endDate);
+        saveState();
+        showAlert(periodAlert, `생리 종료일이 저장되었습니다. (총 ${ongoing.durationDays}일)`, 'success');
+        renderPeriodHistory();
+      });
+
+      function renderPeriodHistory() {
+        const list = [...state.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+        const ongoing = list.find(p => !p.endDate);
+        const statusBadge = document.getElementById('periodStatusBadge');
+        if (ongoing) {
+          statusBadge.className = 'badge badge-today';
+          statusBadge.textContent = `진행 중 (${shortDate(ongoing.startDate)}~)`;
+        } else {
+          statusBadge.className = 'badge';
+          statusBadge.textContent = '대기 중';
+        }
+        document.getElementById('periodCountBadge').textContent = `${list.length}건`;
+        const container = document.getElementById('periodHistoryList');
+        if (list.length === 0) {
+          container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px 0; font-size:13px;">아직 저장된 생리 기록이 없습니다.</div>';
+          return;
+        }
+        container.innerHTML = '';
+        list.slice(0, 6).forEach(r => container.appendChild(createRecordRow('period', r, () => renderPeriodHistory())));
+      }
+
+      // Injection Tab Form & History
+      const injTabAlert = document.getElementById('injectionTabAlert');
+      const injTabSelect = document.getElementById('injTabSelect');
+      const injTabCustomName = document.getElementById('injTabCustomName');
+      const injTabDose = document.getElementById('injTabDose');
+      const injTabPrec = document.getElementById('injTabPrec');
+
+      bindDoseStepper(
+        injTabDose,
+        document.getElementById('injTabMinus'),
+        document.getElementById('injTabPlus'),
+        injTabPrec
+      );
+
+      injTabSelect.addEventListener('change', () => {
+        injTabCustomName.style.display = injTabSelect.value === '__custom__' ? 'block' : 'none';
+      });
+
+      document.getElementById('form-injection-tab').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('injTabDate').value;
+        const time = document.getElementById('injTabTime').value;
+        const name = injTabSelect.value === '__custom__' ? injTabCustomName.value.trim() : injTabSelect.value;
+        const rawDose = parseFloat(injTabDose.value);
+        const err = validateInjection(date, time, name, rawDose);
+        if (err) return showAlert(injTabAlert, err, 'error');
+        const factor = injTabPrec.checked ? 100 : 10;
+        const dose = Math.round(rawDose * factor) / factor;
+        state.injections.push({ id: genId(), date, time, name, dose });
+        saveState();
+        showAlert(injTabAlert, '주사 기록이 저장되었습니다.', 'success');
+        renderInjectionTab();
+      });
+
+      // Medication Tab Form & List
+      const medAlert = document.getElementById('medAlert');
+      document.getElementById('form-medication').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('medName').value.trim();
+        const memo = document.getElementById('medMemo').value.trim();
+        if (!name) return showAlert(medAlert, '약 이름을 입력해 주세요.', 'error');
+        const periodRes = buildMedicationPeriod(
+          currentMedPeriodMode,
+          document.getElementById('medRangeStart').value,
+          document.getElementById('medRangeEnd').value,
+          document.getElementById('medDaysStart').value,
+          document.getElementById('medDaysCount').value
+        );
+        if (!periodRes.ok) return showAlert(medAlert, periodRes.error, 'error');
+
+        state.medications.push({
+          id: genId(),
+          name,
+          memo,
+          timeOfDay: currentMedTime,
+          ...periodRes.data
+        });
+        saveState();
+        document.getElementById('medName').value = '';
+        document.getElementById('medMemo').value = '';
+        showAlert(medAlert, '먹는 약이 등록되었습니다.', 'success');
+        renderMedicationsTab();
+      });
+
+      function renderTodayMedChecklist(cardEl, onToggle) {
+        const todayMeds = state.medications.filter(m => isMedicationActiveOn(m, todayStr));
+        if (todayMeds.length === 0) {
+          cardEl.style.display = 'none';
+          cardEl.innerHTML = '';
+          return;
+        }
+        cardEl.style.display = 'block';
+        const todayTaken = Array.isArray(state.medicationLogs[todayStr]) ? state.medicationLogs[todayStr] : [];
+        const doneCount = todayMeds.filter(m => todayTaken.includes(m.id)).length;
+        cardEl.innerHTML = `
+          <div class="card-header" style="margin-bottom:10px;">
+            <h2 class="card-title">💊 오늘의 먹는 약</h2>
+            <span class="badge ${doneCount === todayMeds.length ? 'status-normal' : ''}">${doneCount}/${todayMeds.length} 완료</span>
+          </div>
+          <div class="med-check-list"></div>
+        `;
+        const listEl = cardEl.querySelector('.med-check-list');
+        todayMeds.forEach(m => {
+          const isDone = todayTaken.includes(m.id);
+          const label = document.createElement('label');
+          label.className = 'med-check-item' + (isDone ? ' done' : '');
+          label.innerHTML = `
+            <div class="med-check-left">
+              <input type="checkbox" class="med-check-box" ${isDone ? 'checked' : ''} />
+              <div>
+                <div style="font-size:14px; font-weight:700;">${m.name}</div>
+                <div style="font-size:11.5px; color:var(--text-sub);">${m.timeOfDay}${m.memo ? ` · ${m.memo}` : ''}</div>
+              </div>
+            </div>
+            <span style="font-size:12px; font-weight:700; color:${isDone ? 'var(--success)' : 'var(--text-muted)'};">${isDone ? '완료' : '미완료'}</span>
+          `;
+          label.querySelector('input').addEventListener('change', e => {
+            const cur = Array.isArray(state.medicationLogs[todayStr]) ? [...state.medicationLogs[todayStr]] : [];
+            if (e.target.checked) {
+              if (!cur.includes(m.id)) cur.push(m.id);
+            } else {
+              const idx = cur.indexOf(m.id);
+              if (idx !== -1) cur.splice(idx, 1);
+            }
+            state.medicationLogs[todayStr] = cur;
+            saveState();
+            onToggle();
+          });
+          listEl.appendChild(label);
+        });
+      }
+
+      function renderMedicationsTab() {
+        renderTodayMedChecklist(document.getElementById('medTabTodayCard'), () => renderMedicationsTab());
+        document.getElementById('medCountBadge').textContent = `${state.medications.length}개`;
+        const container = document.getElementById('medicationsList');
+        if (state.medications.length === 0) {
+          container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px 0; font-size:13px;">등록된 먹는 약이 없습니다.</div>';
+          return;
+        }
+        container.innerHTML = '';
+        state.medications.forEach(r => {
+          container.appendChild(createRecordRow('medication', r, () => renderMedicationsTab()));
+        });
+      }
+
+      function renderRecentRecords() {
+        const all = [
+          ...state.glucose.map(r => ({ kind: 'glucose', sortDate: r.date, r })),
+          ...state.weight.map(r => ({ kind: 'weight', sortDate: r.date, r })),
+          ...state.bp.map(r => ({ kind: 'bp', sortDate: r.date, r }))
+        ].sort((a, b) => b.sortDate.localeCompare(a.sortDate));
+
+        document.getElementById('recentCountBadge').textContent = `${all.length}건`;
+        const container = document.getElementById('recentRecordsList');
+        const slice = all.slice(0, 6);
+        if (slice.length === 0) {
+          container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px 0; font-size:13px;">아직 저장된 기록이 없습니다.</div>';
+          return;
+        }
+        container.innerHTML = '';
+        slice.forEach(item => container.appendChild(createRecordRow(item.kind, item.r, () => renderRecentRecords())));
+      }
+
+      // ---------- Trends Tab & Pure SVG Charts ----------
+      document.querySelectorAll('#periodFilter .filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPeriodFilter = btn.dataset.days;
+          document.querySelectorAll('#periodFilter .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderTrends();
+        });
+      });
+
+      function filterByDays(list) {
+        const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
+        if (currentPeriodFilter === 'all') return sorted;
+        const days = parseInt(currentPeriodFilter, 10);
+        const cutoff = addDays(todayStr, -(days - 1));
+        return sorted.filter(item => item.date >= cutoff);
+      }
+
+      function getInjectionDdayInfo() {
+        const sorted = [...state.injections].sort((a, b) =>
+          `${b.date} ${b.time || '00:00'}`.localeCompare(`${a.date} ${a.time || '00:00'}`)
+        );
+        const latest = sorted[0];
+        const cycle = state.injectionCycleDays || 7;
+        if (!latest) {
+          return { sorted, latest: null, cycle, nextDate: null, ddayText: '기록 없음', ddayClass: 'badge badge-purple' };
+        }
+        const nextDate = addDays(latest.date, cycle);
+        const diffDays = Math.round((parseDateStr(nextDate) - parseDateStr(todayStr)) / 86400000);
+        let ddayText = `${diffDays}일 뒤 예정`;
+        let ddayClass = 'badge badge-purple';
+        if (diffDays === 0) {
+          ddayText = '오늘 예정';
+          ddayClass = 'badge badge-today';
+        } else if (diffDays < 0) {
+          ddayText = `${Math.abs(diffDays)}일 지남`;
+          ddayClass = 'badge badge-warn';
+        }
+        return { sorted, latest, cycle, nextDate, ddayText, ddayClass };
+      }
+
+      function getPeriodPredictionInfo() {
+        if (!state.periods || state.periods.length === 0) {
+          return { lastStartText: '-', expectedText: '-', noteText: '', isOngoing: false };
+        }
+        const sortedDesc = [...state.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+        const lastStart = sortedDesc[0].startDate;
+        const ongoing = state.periods.find(p => !p.endDate);
+        if (ongoing) {
+          return {
+            lastStartText: shortDate(ongoing.startDate),
+            expectedText: '진행 중',
+            noteText: '',
+            isOngoing: true
+          };
+        }
+        const startsAsc = [...new Set(state.periods.map(p => p.startDate))].sort();
+        if (startsAsc.length >= 2) {
+          const intervals = [];
+          for (let i = 1; i < startsAsc.length; i++) {
+            const diff = Math.round((parseDateStr(startsAsc[i]) - parseDateStr(startsAsc[i - 1])) / 86400000);
+            if (diff > 0) intervals.push(diff);
+          }
+          const recent = intervals.slice(-6);
+          const avgCycle = recent.length > 0
+            ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length)
+            : 28;
+          const expectedDate = addDays(lastStart, avgCycle);
+          return {
+            lastStartText: shortDate(lastStart),
+            expectedText: shortDate(expectedDate),
+            noteText: `평균 ${avgCycle}일 기준 예상`,
+            isOngoing: false
+          };
+        }
+        const expectedDate = addDays(lastStart, 28);
+        return {
+          lastStartText: shortDate(lastStart),
+          expectedText: shortDate(expectedDate),
+          noteText: '28일 기준 예상',
+          isOngoing: false
+        };
+      }
+
+      function renderHome() {
+        const latestG = [...state.glucose].sort((a, b) => b.date.localeCompare(a.date))[0];
+        const latestW = [...state.weight].sort((a, b) => b.date.localeCompare(a.date))[0];
+        const latestB = [...state.bp].sort((a, b) => b.date.localeCompare(a.date))[0];
+
+        const gOk = isGlucoseNormal(latestG);
+        const wOk = isWeightNormal(latestW);
+        const bOk = isBPNormal(latestB);
+
+        const statusBadge = (rec, ok) => {
+          if (!rec) return '';
+          return `<span class="status-pill ${ok ? 'status-normal' : 'status-warn'}">${ok ? '정상' : '확인 필요'}</span>`;
+        };
+
+        document.getElementById('homeSummaryGrid').innerHTML = `
+          <div class="summary-card">
+            <div class="summary-label">🩸 혈당</div>
+            <div class="summary-value" style="color:${latestG ? (gOk ? 'var(--success)' : 'var(--danger)') : 'var(--text-main)'};">${latestG ? latestG.value : '-'}<span class="summary-unit">mg/dL</span></div>
+            <div class="summary-meta">${latestG ? `${shortDate(latestG.date)} · ${latestG.tag}` : '기록 없음'}</div>
+            ${statusBadge(latestG, gOk)}
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">⚖️ 몸무게</div>
+            <div class="summary-value" style="color:${latestW ? (wOk ? 'var(--success)' : 'var(--danger)') : 'var(--text-main)'};">${latestW ? latestW.value : '-'}<span class="summary-unit">kg</span></div>
+            <div class="summary-meta">${latestW ? shortDate(latestW.date) : '기록 없음'}</div>
+            ${statusBadge(latestW, wOk)}
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">💓 혈압</div>
+            <div class="summary-value" style="font-size:16px; color:${latestB ? (bOk ? 'var(--success)' : 'var(--danger)') : 'var(--text-main)'};">${latestB ? `${latestB.systolic}/${latestB.diastolic}` : '-'}<span class="summary-unit">mmHg</span></div>
+            <div class="summary-meta">${latestB ? shortDate(latestB.date) : '기록 없음'}</div>
+            ${statusBadge(latestB, bOk)}
+          </div>
+        `;
+
+        // Compact 1-line Injection Badge
+        const inj = getInjectionDdayInfo();
+        const injWrap = document.getElementById('homeInjectionBadgeWrap');
+        injWrap.innerHTML = `
+          <button type="button" class="home-compact-badge" id="homeInjBadgeBtn">
+            <span style="font-size:13.5px; font-weight:700; color:var(--text-main);">💉 주사: ${inj.ddayText}</span>
+            <span style="display:flex; align-items:center; gap:6px;">
+              ${inj.latest ? `<span style="font-size:12px; color:var(--text-sub);">${inj.latest.name} ${inj.latest.dose}mg</span>` : ''}
+              <span class="${inj.ddayClass}">입력 ›</span>
+            </span>
+          </button>
+        `;
+        injWrap.querySelector('#homeInjBadgeBtn').addEventListener('click', () => switchTab('input', 'injection'));
+
+        // Compact Period Summary Badge
+        const pInfo = getPeriodPredictionInfo();
+        const periodWrap = document.getElementById('homePeriodBadgeWrap');
+        periodWrap.innerHTML = `
+          <button type="button" class="home-compact-badge" id="homePeriodBadgeBtn" style="background:linear-gradient(135deg, #FFFFFF 0%, #FFF4F6 100%); border-color:#FAD7DF;">
+            <span style="font-size:13px; font-weight:700; color:var(--text-main);">🌸 마지막 생리: ${pInfo.lastStartText}</span>
+            <span style="display:flex; flex-direction:column; align-items:flex-end; gap:1px;">
+              <span class="badge ${pInfo.isOngoing ? 'badge-today' : ''}" style="font-size:11.5px;">${pInfo.isOngoing ? '진행 중' : `예정일: ${pInfo.expectedText}`}</span>
+              ${pInfo.noteText ? `<span style="font-size:10.5px; color:var(--text-muted);">${pInfo.noteText}</span>` : ''}
+            </span>
+          </button>
+        `;
+        periodWrap.querySelector('#homePeriodBadgeBtn').addEventListener('click', () => switchTab('calendar'));
+
+        // Home Medications Card (only shown when active medications exist for today)
+        renderTodayMedChecklist(document.getElementById('homeMedCard'), () => renderHome());
+      }
+
+      function renderLineChart({ containerId, tooltipId, data, series, unit }) {
+        const container = document.getElementById(containerId);
+        const tooltipEl = document.getElementById(tooltipId);
+        tooltipEl.className = 'chart-tooltip muted';
+        tooltipEl.textContent = '그래프의 포인트를 터치/클릭하면 수치가 표시됩니다.';
+
+        if (!data || data.length === 0) {
+          container.innerHTML = '<div class="chart-empty">선택한 기간에 기록이 없습니다.</div>';
+          return;
+        }
+
+        const W = 340;
+        const H = 175;
+        const padL = 34;
+        const padR = 14;
+        const padT = 14;
+        const padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const allVals = [];
+        series.forEach(s => {
+          data.forEach(d => allVals.push(d[s.key]));
+        });
+        let minV = Math.min(...allVals);
+        let maxV = Math.max(...allVals);
+        if (minV === maxV) {
+          minV -= 5;
+          maxV += 5;
+        } else {
+          const margin = (maxV - minV) * 0.15;
+          minV = Math.floor(minV - margin);
+          maxV = Math.ceil(maxV + margin);
+        }
+
+        const xAt = idx => (data.length === 1 ? padL + plotW / 2 : padL + (idx / (data.length - 1)) * plotW);
+        const yAt = val => padT + ((maxV - val) / (maxV - minV)) * plotH;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('class', 'chart-svg');
+
+        // Grid lines (3 horizontal)
+        for (let i = 0; i <= 2; i++) {
+          const ratio = i / 2;
+          const y = padT + ratio * plotH;
+          const valLabel = Math.round(maxV - ratio * (maxV - minV));
+
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', padL);
+          line.setAttribute('x2', W - padR);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#F2E4E7');
+          line.setAttribute('stroke-dasharray', i === 2 ? '0' : '3 3');
+          svg.appendChild(line);
+
+          const txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('x', padL - 6);
+          txt.setAttribute('y', y + 4);
+          txt.setAttribute('text-anchor', 'end');
+          txt.setAttribute('font-size', '10');
+          txt.setAttribute('fill', '#A99BA0');
+          txt.textContent = valLabel;
+          svg.appendChild(txt);
+        }
+
+        // X-axis date labels (first, middle, last)
+        const labelIndices = data.length === 1 ? [0] : data.length === 2 ? [0, 1] : [0, Math.floor((data.length - 1) / 2), data.length - 1];
+        labelIndices.forEach(idx => {
+          const txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('x', xAt(idx));
+          txt.setAttribute('y', H - 6);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '10');
+          txt.setAttribute('fill', '#A99BA0');
+          txt.textContent = shortDate(data[idx].date);
+          svg.appendChild(txt);
+        });
+
+        // Series lines
+        series.forEach(s => {
+          if (data.length > 1) {
+            const pts = data.map((d, i) => `${xAt(i)},${yAt(d[s.key])}`).join(' ');
+            const poly = document.createElementNS(svgNS, 'polyline');
+            poly.setAttribute('fill', 'none');
+            poly.setAttribute('stroke', s.color);
+            poly.setAttribute('stroke-width', '2.5');
+            poly.setAttribute('stroke-linecap', 'round');
+            poly.setAttribute('stroke-linejoin', 'round');
+            poly.setAttribute('points', pts);
+            svg.appendChild(poly);
+          }
+        });
+
+        // Active ring indicator
+        const activeRing = document.createElementNS(svgNS, 'circle');
+        activeRing.setAttribute('r', '8');
+        activeRing.setAttribute('fill', 'none');
+        activeRing.setAttribute('stroke', '#2D2427');
+        activeRing.setAttribute('stroke-width', '1.8');
+        activeRing.setAttribute('opacity', '0');
+        svg.appendChild(activeRing);
+
+        // Data points & hit targets
+        data.forEach((d, i) => {
+          const cx = xAt(i);
+          series.forEach(s => {
+            const cy = yAt(d[s.key]);
+            const dotColor = s.pointColor ? s.pointColor(d) : s.color;
+
+            const dot = document.createElementNS(svgNS, 'circle');
+            dot.setAttribute('cx', cx);
+            dot.setAttribute('cy', cy);
+            dot.setAttribute('r', '4.2');
+            dot.setAttribute('fill', '#fff');
+            dot.setAttribute('stroke', dotColor);
+            dot.setAttribute('stroke-width', '2.5');
+            svg.appendChild(dot);
+
+            const hit = document.createElementNS(svgNS, 'circle');
+            hit.setAttribute('cx', cx);
+            hit.setAttribute('cy', cy);
+            hit.setAttribute('r', '14');
+            hit.setAttribute('fill', 'transparent');
+            hit.style.cursor = 'pointer';
+            hit.addEventListener('click', () => {
+              activeRing.setAttribute('cx', cx);
+              activeRing.setAttribute('cy', cy);
+              activeRing.setAttribute('opacity', '1');
+              tooltipEl.className = 'chart-tooltip';
+              const detailText = series.length > 1
+                ? `${d.systolic}/${d.diastolic} ${unit}`
+                : `${d[s.key]} ${unit}${d.tag ? ` (${d.tag})` : ''}`;
+              tooltipEl.innerHTML = `<span>📅 ${formatKoreanDate(d.date)}</span><span style="color:var(--coral-dark);">${detailText}</span>`;
+            });
+            svg.appendChild(hit);
+          });
+        });
+
+        container.innerHTML = '';
+        container.appendChild(svg);
+      }
+
+      function renderInjectionTab() {
+        const card = document.getElementById('injectionSummaryCard');
+        const inj = getInjectionDdayInfo();
+        const metaHtml = inj.latest
+          ? `마지막: <strong>${shortDate(inj.latest.date)} ${inj.latest.time || ''}</strong> · ${inj.latest.name} ${inj.latest.dose}mg<br><span style="font-size:11.5px; color:var(--text-muted);">다음 예정일: ${formatKoreanDate(inj.nextDate)}</span>`
+          : '아직 투여 기록이 없습니다.';
+
+        card.innerHTML = `
+          <div class="card-header" style="margin-bottom:8px;">
+            <h2 class="card-title">💉 주사제 요약</h2>
+            <span class="${inj.ddayClass}">${inj.ddayText}</span>
+          </div>
+          <div class="inj-meta-row">
+            <div>${metaHtml}</div>
+          </div>
+          <div class="inj-cycle-row" style="margin-bottom:0;">
+            <span>투여 주기 설정</span>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <input type="number" min="1" max="90" class="inj-cycle-input" id="injCycleInput" value="${inj.cycle}" />
+              <span>일마다</span>
+            </div>
+          </div>
+        `;
+
+        const cycleInput = card.querySelector('#injCycleInput');
+        cycleInput.addEventListener('change', () => {
+          const val = parseInt(cycleInput.value, 10);
+          if (!isNaN(val) && val >= 1 && val <= 90) {
+            state.injectionCycleDays = val;
+            saveState();
+            renderInjectionTab();
+          } else {
+            cycleInput.value = state.injectionCycleDays;
+          }
+        });
+
+        document.getElementById('injCountBadge').textContent = `${inj.sorted.length}건`;
+        const historyEl = document.getElementById('injHistoryList');
+        if (inj.sorted.length === 0) {
+          historyEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px 0; font-size:13px;">아직 주사 기록이 없습니다.</div>';
+          return;
+        }
+        historyEl.innerHTML = '';
+        inj.sorted.slice(0, 6).forEach(r => {
+          historyEl.appendChild(createRecordRow('injection', r, () => renderInjectionTab()));
+        });
+      }
+
+      document.querySelectorAll('#glucoseFilterChips .tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const tag = chip.dataset.tag;
+          if (activeGlucoseTags.has(tag)) {
+            if (activeGlucoseTags.size === 1) return; // keep at least 1 active
+            activeGlucoseTags.delete(tag);
+          } else {
+            activeGlucoseTags.add(tag);
+          }
+          document.querySelectorAll('#glucoseFilterChips .tag-chip').forEach(c => {
+            c.classList.toggle('active', activeGlucoseTags.has(c.dataset.tag));
+          });
+          renderGlucoseTrendChart();
+        });
+      });
+
+      function renderGlucoseTrendChart() {
+        const container = document.getElementById('glucoseChart');
+        const tooltipEl = document.getElementById('glucoseTooltip');
+        tooltipEl.className = 'chart-tooltip muted';
+        tooltipEl.textContent = '그래프의 포인트를 터치/클릭하면 수치가 표시됩니다.';
+
+        const filteredAll = filterByDays(state.glucose);
+        const visibleData = filteredAll.filter(d => activeGlucoseTags.has(d.tag));
+
+        if (visibleData.length === 0) {
+          container.innerHTML = '<div class="chart-empty">선택한 기간·태그에 혈당 기록이 없습니다.</div>';
+          return;
+        }
+
+        const W = 340;
+        const H = 175;
+        const padL = 34;
+        const padR = 14;
+        const padT = 14;
+        const padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const allVals = visibleData.map(d => d.value);
+        activeGlucoseTags.forEach(t => {
+          const spec = GLUCOSE_TAGS[t];
+          if (spec) { allVals.push(spec.min, spec.max); }
+        });
+        let minV = Math.floor(Math.min(...allVals) - 8);
+        let maxV = Math.ceil(Math.max(...allVals) + 8);
+        if (minV === maxV) { minV -= 10; maxV += 10; }
+
+        const uniqueDates = [...new Set(visibleData.map(d => d.date))].sort();
+        const xForDate = dateStr => {
+          if (uniqueDates.length === 1) return padL + plotW / 2;
+          const idx = uniqueDates.indexOf(dateStr);
+          return padL + (idx / (uniqueDates.length - 1)) * plotW;
+        };
+        const yAt = val => padT + ((maxV - val) / (maxV - minV)) * plotH;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('class', 'chart-svg');
+
+        // Shaded normal reference bands for active tags
+        ['공복', '식전', '식후'].forEach(tag => {
+          if (!activeGlucoseTags.has(tag)) return;
+          const spec = GLUCOSE_TAGS[tag];
+          const yTop = yAt(spec.max);
+          const yBot = yAt(spec.min);
+          const band = document.createElementNS(svgNS, 'rect');
+          band.setAttribute('x', padL);
+          band.setAttribute('y', yTop);
+          band.setAttribute('width', plotW);
+          band.setAttribute('height', Math.max(0, yBot - yTop));
+          band.setAttribute('fill', spec.bandFill);
+          svg.appendChild(band);
+        });
+
+        // Horizontal grid lines
+        for (let i = 0; i <= 2; i++) {
+          const ratio = i / 2;
+          const y = padT + ratio * plotH;
+          const valLabel = Math.round(maxV - ratio * (maxV - minV));
+
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', padL);
+          line.setAttribute('x2', W - padR);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#F2E4E7');
+          line.setAttribute('stroke-dasharray', i === 2 ? '0' : '3 3');
+          svg.appendChild(line);
+
+          const txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('x', padL - 6);
+          txt.setAttribute('y', y + 4);
+          txt.setAttribute('text-anchor', 'end');
+          txt.setAttribute('font-size', '10');
+          txt.setAttribute('fill', '#A99BA0');
+          txt.textContent = valLabel;
+          svg.appendChild(txt);
+        }
+
+        // X-axis date labels
+        const labelIndices = uniqueDates.length === 1
+          ? [0]
+          : uniqueDates.length === 2
+            ? [0, 1]
+            : [0, Math.floor((uniqueDates.length - 1) / 2), uniqueDates.length - 1];
+        labelIndices.forEach(idx => {
+          const txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('x', xForDate(uniqueDates[idx]));
+          txt.setAttribute('y', H - 6);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '10');
+          txt.setAttribute('fill', '#A99BA0');
+          txt.textContent = shortDate(uniqueDates[idx]);
+          svg.appendChild(txt);
+        });
+
+        // Draw lines per active tag
+        ['공복', '식전', '식후'].forEach(tag => {
+          if (!activeGlucoseTags.has(tag)) return;
+          const tagData = visibleData.filter(d => d.tag === tag);
+          if (tagData.length > 1) {
+            const pts = tagData.map(d => `${xForDate(d.date)},${yAt(d.value)}`).join(' ');
+            const poly = document.createElementNS(svgNS, 'polyline');
+            poly.setAttribute('fill', 'none');
+            poly.setAttribute('stroke', GLUCOSE_TAGS[tag].color);
+            poly.setAttribute('stroke-width', '2.5');
+            poly.setAttribute('stroke-linecap', 'round');
+            poly.setAttribute('stroke-linejoin', 'round');
+            poly.setAttribute('points', pts);
+            svg.appendChild(poly);
+          }
+        });
+
+        // Active selection ring
+        const activeRing = document.createElementNS(svgNS, 'circle');
+        activeRing.setAttribute('r', '9.5');
+        activeRing.setAttribute('fill', 'none');
+        activeRing.setAttribute('stroke', '#2D2427');
+        activeRing.setAttribute('stroke-width', '1.8');
+        activeRing.setAttribute('opacity', '0');
+        svg.appendChild(activeRing);
+
+        // Data points + out-of-range red ring & warning marker
+        visibleData.forEach(d => {
+          const spec = GLUCOSE_TAGS[d.tag] || GLUCOSE_TAGS['공복'];
+          const cx = xForDate(d.date);
+          const cy = yAt(d.value);
+          const ok = isGlucoseNormal(d);
+
+          if (!ok) {
+            const warnRing = document.createElementNS(svgNS, 'circle');
+            warnRing.setAttribute('cx', cx);
+            warnRing.setAttribute('cy', cy);
+            warnRing.setAttribute('r', '7.2');
+            warnRing.setAttribute('fill', 'none');
+            warnRing.setAttribute('stroke', '#EF4444');
+            warnRing.setAttribute('stroke-width', '2');
+            svg.appendChild(warnRing);
+
+            const warnMark = document.createElementNS(svgNS, 'circle');
+            warnMark.setAttribute('cx', cx + 6);
+            warnMark.setAttribute('cy', cy - 6);
+            warnMark.setAttribute('r', '2.6');
+            warnMark.setAttribute('fill', '#EF4444');
+            svg.appendChild(warnMark);
+          }
+
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', cx);
+          dot.setAttribute('cy', cy);
+          dot.setAttribute('r', '4.2');
+          dot.setAttribute('fill', '#fff');
+          dot.setAttribute('stroke', spec.color);
+          dot.setAttribute('stroke-width', '2.5');
+          svg.appendChild(dot);
+
+          const hit = document.createElementNS(svgNS, 'circle');
+          hit.setAttribute('cx', cx);
+          hit.setAttribute('cy', cy);
+          hit.setAttribute('r', '14');
+          hit.setAttribute('fill', 'transparent');
+          hit.style.cursor = 'pointer';
+          hit.addEventListener('click', () => {
+            activeRing.setAttribute('cx', cx);
+            activeRing.setAttribute('cy', cy);
+            activeRing.setAttribute('opacity', '1');
+            tooltipEl.className = 'chart-tooltip';
+            tooltipEl.innerHTML = `
+              <span>📅 ${formatKoreanDate(d.date)}</span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                <strong style="color:${spec.color};">${d.value} mg/dL (${d.tag})</strong>
+                <span class="status-pill ${ok ? 'status-normal' : 'status-warn'}" style="margin-top:0;">${ok ? '정상' : '확인 필요'}</span>
+              </span>
+            `;
+          });
+          svg.appendChild(hit);
+        });
+
+        container.innerHTML = '';
+        container.appendChild(svg);
+      }
+
+      function renderTrends() {
+        renderGlucoseTrendChart();
+
+        renderLineChart({
+          containerId: 'weightChart',
+          tooltipId: 'weightTooltip',
+          data: filterByDays(state.weight),
+          unit: 'kg',
+          series: [{
+            key: 'value',
+            color: '#38B2AC',
+            pointColor: d => (isWeightNormal(d) ? '#2EA06F' : '#E03E52')
+          }]
+        });
+
+        renderLineChart({
+          containerId: 'bpChart',
+          tooltipId: 'bpTooltip',
+          data: filterByDays(state.bp),
+          unit: 'mmHg',
+          series: [
+            { key: 'systolic', color: '#E85373', pointColor: d => (isBPNormal(d) ? '#2EA06F' : '#E03E52') },
+            { key: 'diastolic', color: '#5B8DEF', pointColor: d => (isBPNormal(d) ? '#2EA06F' : '#E03E52') }
+          ]
+        });
+      }
+
+      // ---------- Calendar Tab ----------
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+
+      function selectDate(dateStr) {
+        selectedCalDate = dateStr;
+        const d = parseDateStr(dateStr);
+        calYear = d.getFullYear();
+        calMonth = d.getMonth();
+        renderCalendar();
+      }
+
+      document.getElementById('calTodayBtn').addEventListener('click', () => {
+        selectDate(todayStr);
+      });
+
+      document.getElementById('quickAddForDateBtn').addEventListener('click', () => {
+        initInputDefaults(selectedCalDate);
+        switchTab('input');
+      });
+
+      function getFlowForDate(dateStr) {
+        if (state.periodFlows && state.periodFlows[dateStr]) {
+          return state.periodFlows[dateStr];
+        }
+        for (const p of state.periods) {
+          const inRange = p.endDate
+            ? (dateStr >= p.startDate && dateStr <= p.endDate)
+            : (dateStr === p.startDate);
+          if (inRange && p.flow) return p.flow;
+        }
+        return null;
+      }
+
+      function getPeriodStatus(dateStr) {
+        let isStart = false;
+        let isEnd = false;
+        let isMid = false;
+        for (const p of state.periods) {
+          if (dateStr === p.startDate) isStart = true;
+          if (p.endDate) {
+            if (dateStr === p.endDate) isEnd = true;
+            if (dateStr > p.startDate && dateStr < p.endDate) isMid = true;
+          }
+        }
+        return { isStart, isEnd, isMid };
+      }
+
+      function renderCalendar() {
+        document.getElementById('calMonthLabel').textContent = `${calYear}년 ${calMonth + 1}월`;
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(calYear, calMonth, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+        const gDates = new Set(state.glucose.map(r => r.date));
+        const wDates = new Set(state.weight.map(r => r.date));
+        const bDates = new Set(state.bp.map(r => r.date));
+        const injDates = new Set(state.injections.map(r => r.date));
+
+        for (let i = 0; i < totalCells; i++) {
+          const cellDate = new Date(calYear, calMonth, 1 - startWeekday + i);
+          const dateStr = toDateStr(cellDate);
+          const isOtherMonth = cellDate.getMonth() !== calMonth;
+
+          const cell = document.createElement('div');
+          cell.className = 'cal-cell';
+          if (isOtherMonth) cell.classList.add('other-month');
+          if (dateStr === todayStr) cell.classList.add('today');
+          if (dateStr === selectedCalDate) cell.classList.add('selected');
+
+          const pStatus = getPeriodStatus(dateStr);
+          if (pStatus.isStart || pStatus.isEnd) {
+            cell.classList.add('period-edge');
+            if (pStatus.isStart && !pStatus.isEnd) cell.classList.add('period-start-bg');
+            if (pStatus.isEnd && !pStatus.isStart) cell.classList.add('period-end-bg');
+          } else if (pStatus.isMid) {
+            cell.classList.add('period-mid');
+          }
+
+          const num = document.createElement('div');
+          num.className = 'cal-day-num';
+          num.textContent = cellDate.getDate();
+          cell.appendChild(num);
+
+          const dots = document.createElement('div');
+          dots.className = 'cal-dots';
+          if (gDates.has(dateStr)) dots.innerHTML += '<span class="cal-dot" style="background:#FF6B8B;"></span>';
+          if (wDates.has(dateStr)) dots.innerHTML += '<span class="cal-dot" style="background:#38B2AC;"></span>';
+          if (bDates.has(dateStr)) dots.innerHTML += '<span class="cal-dot" style="background:#5B8DEF;"></span>';
+          if (injDates.has(dateStr)) dots.innerHTML += '<span class="cal-dot" style="background:#9B72CF;"></span>';
+          const flowVal = getFlowForDate(dateStr);
+          if (flowVal && FLOW_DOT_COLORS[flowVal]) {
+            dots.innerHTML += `<span class="cal-dot" style="background:${FLOW_DOT_COLORS[flowVal]};" title="생리량: ${FLOW_LABELS[flowVal]}"></span>`;
+          }
+          if (Boolean(state.calendarNotes && state.calendarNotes[dateStr])) {
+            dots.innerHTML += '<span class="cal-dot" style="background:#F59E0B;" title="메모"></span>';
+          }
+          cell.appendChild(dots);
+
+          cell.addEventListener('click', () => {
+            selectDate(dateStr);
+          });
+
+          grid.appendChild(cell);
+        }
+
+        renderSelectedDateRecords();
+      }
+
+      function renderSelectedDateRecords() {
+        document.getElementById('selectedDateTitle').textContent = `📅 ${formatKoreanDate(selectedCalDate)}`;
+        const container = document.getElementById('selectedDateRecords');
+        container.innerHTML = '';
+
+        const items = [
+          ...state.periods.filter(p => (p.endDate ? (selectedCalDate >= p.startDate && selectedCalDate <= p.endDate) : selectedCalDate === p.startDate)).map(r => ({ kind: 'period', r })),
+          ...state.injections.filter(inj => inj.date === selectedCalDate).map(r => ({ kind: 'injection', r })),
+          ...state.glucose.filter(g => g.date === selectedCalDate).map(r => ({ kind: 'glucose', r })),
+          ...state.weight.filter(w => w.date === selectedCalDate).map(r => ({ kind: 'weight', r })),
+          ...state.bp.filter(b => b.date === selectedCalDate).map(r => ({ kind: 'bp', r }))
+        ];
+
+        if (items.length === 0) {
+          container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px 0; font-size:13px;">이 날짜에 저장된 기록이 없습니다.</div>';
+        } else {
+          items.forEach(item => {
+            container.appendChild(createRecordRow(item.kind, item.r, () => renderCalendar()));
+          });
+        }
+
+        // Period flow selector for selected date when it's a period day
+        const flowWrap = document.getElementById('selectedDateFlowWrap');
+        const isPeriodDay = state.periods.some(p =>
+          p.endDate ? (selectedCalDate >= p.startDate && selectedCalDate <= p.endDate) : (selectedCalDate === p.startDate)
+        );
+        if (isPeriodDay) {
+          const curFlow = getFlowForDate(selectedCalDate);
+          flowWrap.innerHTML = `
+            <div class="cal-note-box">
+              <label class="form-label" style="font-size:12.5px; margin-bottom:6px;">🩸 이 날짜 생리량</label>
+              <div class="pill-row" style="margin-bottom:0;">
+                <button type="button" class="pill-btn ${curFlow === 'low' ? 'active' : ''}" data-f="low">적음</button>
+                <button type="button" class="pill-btn ${curFlow === 'medium' ? 'active' : ''}" data-f="medium">보통</button>
+                <button type="button" class="pill-btn ${curFlow === 'high' ? 'active' : ''}" data-f="high">많음</button>
+              </div>
+            </div>
+          `;
+          flowWrap.querySelectorAll('.pill-btn').forEach(b => b.addEventListener('click', () => {
+            const f = b.dataset.f;
+            if (curFlow === f) {
+              delete state.periodFlows[selectedCalDate];
+            } else {
+              state.periodFlows[selectedCalDate] = f;
+            }
+            saveState();
+            renderCalendar();
+          }));
+        } else {
+          flowWrap.innerHTML = '';
+        }
+
+        // Calendar date note
+        const noteInput = document.getElementById('calNoteInput');
+        const noteDelBtn = document.getElementById('calNoteDelBtn');
+        const existingNote = (state.calendarNotes && state.calendarNotes[selectedCalDate]) || '';
+        noteInput.value = existingNote;
+        noteDelBtn.style.display = existingNote ? 'inline-block' : 'none';
+      }
+
+      document.getElementById('calNoteSaveBtn').addEventListener('click', () => {
+        const val = document.getElementById('calNoteInput').value.trim().slice(0, 200);
+        if (!val) {
+          delete state.calendarNotes[selectedCalDate];
+        } else {
+          state.calendarNotes[selectedCalDate] = val;
+        }
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById('calNoteDelBtn').addEventListener('click', () => {
+        delete state.calendarNotes[selectedCalDate];
+        saveState();
+        renderCalendar();
+      });
+
+      // ---------- Record Row & Edit/Delete ----------
+      function createRecordRow(kind, r, onRefresh) {
+        const div = document.createElement('div');
+        div.className = 'record-item';
+
+        let title = '';
+        let sub = '';
+        if (kind === 'glucose') {
+          const ok = isGlucoseNormal(r);
+          title = `🩸 혈당 ${r.value} mg/dL <span class="status-pill ${ok ? 'status-normal' : 'status-warn'}" style="margin-top:0; margin-left:4px;">${ok ? '정상' : '확인 필요'}</span>`;
+          sub = `${r.date} · ${r.tag}`;
+        } else if (kind === 'weight') {
+          title = `⚖️ 몸무게 ${r.value} kg`;
+          sub = r.date;
+        } else if (kind === 'bp') {
+          title = `💓 혈압 ${r.systolic} / ${r.diastolic} mmHg`;
+          sub = r.date;
+        } else if (kind === 'period') {
+          const flowText = r.flow && FLOW_LABELS[r.flow] ? ` · 생리량: ${FLOW_LABELS[r.flow]}` : '';
+          if (!r.endDate) {
+            title = `🌸 생리 기간 (진행 중)`;
+            sub = `${r.startDate} ~ 진행 중${flowText}`;
+          } else {
+            const days = r.durationDays || diffDaysInclusive(r.startDate, r.endDate);
+            title = `🌸 생리 기간 (${days}일)`;
+            sub = `${r.startDate} ~ ${r.endDate}${flowText}`;
+          }
+        } else if (kind === 'injection') {
+          title = `💉 ${r.name} ${r.dose}mg`;
+          sub = `${r.date} ${r.time || ''}`.trim();
+        } else if (kind === 'medication') {
+          title = `💊 ${r.name}`;
+          const periodLabel = r.isOngoing
+            ? '상시 복용'
+            : `${shortDate(r.startDate)}~${shortDate(r.endDate)} (${r.durationDays}일)`;
+          sub = `${r.timeOfDay}${r.memo ? ` · ${r.memo}` : ''} · ${periodLabel}`;
+        }
+
+        div.innerHTML = `
+          <div class="record-info">
+            <div class="record-title">${title}</div>
+            <div class="record-sub">${sub}</div>
+          </div>
+          <div class="record-actions">
+            <button class="mini-btn edit-btn" type="button">수정</button>
+            <button class="mini-btn danger del-btn" type="button">삭제</button>
+          </div>
+        `;
+
+        div.querySelector('.edit-btn').addEventListener('click', () => openEditModal(kind, r, onRefresh));
+        div.querySelector('.del-btn').addEventListener('click', () => {
+          if (!confirm('이 기록을 삭제할까요?')) return;
+          if (kind === 'glucose') state.glucose = state.glucose.filter(x => x.id !== r.id);
+          if (kind === 'weight') state.weight = state.weight.filter(x => x.id !== r.id);
+          if (kind === 'bp') state.bp = state.bp.filter(x => x.id !== r.id);
+          if (kind === 'period') state.periods = state.periods.filter(x => x.id !== r.id);
+          if (kind === 'injection') state.injections = state.injections.filter(x => x.id !== r.id);
+          if (kind === 'medication') state.medications = state.medications.filter(x => x.id !== r.id);
+          saveState();
+          onRefresh();
+        });
+
+        return div;
+      }
+
+      // ---------- Edit Modal ----------
+      const editModal = document.getElementById('editModal');
+      const editAlert = document.getElementById('editAlert');
+      const editContainer = document.getElementById('editFormContainer');
+
+      document.getElementById('closeEditBtn').addEventListener('click', () => editModal.classList.remove('open'));
+      editModal.addEventListener('click', e => { if (e.target === editModal) editModal.classList.remove('open'); });
+
+      function openEditModal(kind, r, onRefresh) {
+        clearAlert(editAlert);
+        editContainer.innerHTML = '';
+
+        const titles = { glucose: '🩸 혈당 수정', weight: '⚖️ 몸무게 수정', bp: '💓 혈압 수정', period: '🌸 생리 기간 수정', injection: '💉 주사제 수정', medication: '💊 먹는 약 수정' };
+        document.getElementById('editModalTitle').textContent = titles[kind];
+
+        const form = document.createElement('form');
+
+        if (kind === 'glucose') {
+          let tag = r.tag;
+          form.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">측정일</label>
+              <input type="date" class="form-input" id="editDate" value="${r.date}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">측정 시점</label>
+              <div class="tag-group tag-group-3">
+                <button type="button" class="tag-btn ${tag === '공복' ? 'active' : ''}" data-t="공복">공복</button>
+                <button type="button" class="tag-btn ${tag === '식전' ? 'active' : ''}" data-t="식전">식전</button>
+                <button type="button" class="tag-btn ${tag === '식후' ? 'active' : ''}" data-t="식후">식후</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">혈당 (mg/dL)</label>
+              <input type="number" class="form-input" id="editVal" value="${r.value}" />
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          form.querySelectorAll('.tag-btn').forEach(b => b.addEventListener('click', () => {
+            tag = b.dataset.t;
+            form.querySelectorAll('.tag-btn').forEach(x => x.classList.toggle('active', x === b));
+          }));
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const d = form.querySelector('#editDate').value;
+            const v = parseFloat(form.querySelector('#editVal').value);
+            const err = validateGlucose(d, v);
+            if (err) return showAlert(editAlert, err, 'error');
+            r.date = d; r.tag = tag; r.value = Math.round(v);
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        } else if (kind === 'weight') {
+          form.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">측정일</label>
+              <input type="date" class="form-input" id="editDate" value="${r.date}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">몸무게 (kg)</label>
+              <input type="number" step="0.1" class="form-input" id="editVal" value="${r.value}" />
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const d = form.querySelector('#editDate').value;
+            const v = parseFloat(form.querySelector('#editVal').value);
+            const err = validateWeight(d, v);
+            if (err) return showAlert(editAlert, err, 'error');
+            r.date = d; r.value = Math.round(v * 10) / 10;
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        } else if (kind === 'bp') {
+          form.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">측정일</label>
+              <input type="date" class="form-input" id="editDate" value="${r.date}" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">수축기 (mmHg)</label>
+                <input type="number" class="form-input" id="editSys" value="${r.systolic}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">이완기 (mmHg)</label>
+                <input type="number" class="form-input" id="editDia" value="${r.diastolic}" />
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const d = form.querySelector('#editDate').value;
+            const sys = parseInt(form.querySelector('#editSys').value, 10);
+            const dia = parseInt(form.querySelector('#editDia').value, 10);
+            const err = validateBP(d, sys, dia);
+            if (err) return showAlert(editAlert, err, 'error');
+            r.date = d; r.systolic = sys; r.diastolic = dia;
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        } else if (kind === 'period') {
+          let editFlow = r.flow || null;
+          form.innerHTML = `
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">시작일</label>
+                <input type="date" class="form-input" id="editStart" value="${r.startDate}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">종료일 (비우면 진행 중)</label>
+                <input type="date" class="form-input" id="editEnd" value="${r.endDate || ''}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">생리량 (선택)</label>
+              <div class="pill-row" id="editPeriodFlowPills">
+                <button type="button" class="pill-btn ${editFlow === 'low' ? 'active' : ''}" data-f="low">적음</button>
+                <button type="button" class="pill-btn ${editFlow === 'medium' ? 'active' : ''}" data-f="medium">보통</button>
+                <button type="button" class="pill-btn ${editFlow === 'high' ? 'active' : ''}" data-f="high">많음</button>
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          form.querySelectorAll('#editPeriodFlowPills .pill-btn').forEach(b => b.addEventListener('click', () => {
+            const f = b.dataset.f;
+            editFlow = editFlow === f ? null : f;
+            form.querySelectorAll('#editPeriodFlowPills .pill-btn').forEach(x => x.classList.toggle('active', x.dataset.f === editFlow));
+          }));
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const s = form.querySelector('#editStart').value;
+            const end = form.querySelector('#editEnd').value || null;
+            if (!s) return showAlert(editAlert, '시작일을 선택해 주세요.', 'error');
+            if (end && end < s) return showAlert(editAlert, '종료일은 시작일보다 빠를 수 없습니다. 날짜를 다시 확인해 주세요.', 'error');
+            r.startDate = s;
+            r.endDate = end;
+            r.durationDays = end ? diffDaysInclusive(s, end) : null;
+            r.flow = editFlow;
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        } else if (kind === 'injection') {
+          const isPreset = r.name === '마운자로' || r.name === '위고비';
+          const isTwoDecimals = String(r.dose).includes('.') && String(r.dose).split('.')[1].length >= 2;
+          form.innerHTML = `
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">날짜</label>
+                <input type="date" class="form-input" id="editInjDate" value="${r.date}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">시간</label>
+                <input type="time" class="form-input" id="editInjTime" value="${r.time || '09:00'}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">주사 종류</label>
+              <select class="form-input" id="editInjSelect">
+                <option value="마운자로" ${r.name === '마운자로' ? 'selected' : ''}>마운자로</option>
+                <option value="위고비" ${r.name === '위고비' ? 'selected' : ''}>위고비</option>
+                <option value="__custom__" ${!isPreset ? 'selected' : ''}>직접 입력</option>
+              </select>
+              <input type="text" class="form-input" id="editInjCustom" placeholder="주사제 이름 입력" value="${!isPreset ? r.name : ''}" style="display:${!isPreset ? 'block' : 'none'}; margin-top:8px;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">용량 (mg)</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" id="editInjMinus">−</button>
+                <input type="number" step="${isTwoDecimals ? '0.01' : '0.1'}" inputmode="decimal" class="form-input stepper-input" id="editInjDose" value="${r.dose}" />
+                <button type="button" class="stepper-btn" id="editInjPlus">+</button>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="editInjPrec" ${isTwoDecimals ? 'checked' : ''} />
+                <span>소수점 둘째자리 (0.01 단위)</span>
+              </label>
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          const sel = form.querySelector('#editInjSelect');
+          const cust = form.querySelector('#editInjCustom');
+          sel.addEventListener('change', () => {
+            cust.style.display = sel.value === '__custom__' ? 'block' : 'none';
+          });
+          bindDoseStepper(
+            form.querySelector('#editInjDose'),
+            form.querySelector('#editInjMinus'),
+            form.querySelector('#editInjPlus'),
+            form.querySelector('#editInjPrec')
+          );
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const d = form.querySelector('#editInjDate').value;
+            const t = form.querySelector('#editInjTime').value;
+            const name = sel.value === '__custom__' ? cust.value.trim() : sel.value;
+            const prec = form.querySelector('#editInjPrec').checked;
+            const rawDose = parseFloat(form.querySelector('#editInjDose').value);
+            const err = validateInjection(d, t, name, rawDose);
+            if (err) return showAlert(editAlert, err, 'error');
+            const factor = prec ? 100 : 10;
+            r.date = d; r.time = t; r.name = name; r.dose = Math.round(rawDose * factor) / factor;
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        } else if (kind === 'medication') {
+          let selTime = r.timeOfDay || '아침';
+          let selMode = r.isOngoing ? 'ongoing' : 'range';
+          const times = ['아침', '점심', '저녁', '취침 전'];
+          form.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">약 이름</label>
+              <input type="text" class="form-input" id="editMedName" value="${r.name}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">용량 / 메모 (선택)</label>
+              <input type="text" class="form-input" id="editMedMemo" value="${r.memo || ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">복용 시간대</label>
+              <div class="pill-row" id="editMedTimePills">
+                ${times.map(t => `<button type="button" class="pill-btn ${t === selTime ? 'active' : ''}" data-t="${t}">${t}</button>`).join('')}
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">복용 기간 설정</label>
+              <div class="pill-row" id="editMedModePills">
+                <button type="button" class="pill-btn ${selMode === 'ongoing' ? 'active' : ''}" data-m="ongoing">상시 복용</button>
+                <button type="button" class="pill-btn" data-m="days">복용 일수</button>
+                <button type="button" class="pill-btn ${selMode === 'range' ? 'active' : ''}" data-m="range">기간(시작~종료)</button>
+              </div>
+              <div id="editMedRangeFields" class="form-row" style="display:${selMode === 'range' ? 'grid' : 'none'};">
+                <div>
+                  <label class="form-label" style="font-size:12px;">시작일</label>
+                  <input type="date" class="form-input" id="editMedRangeStart" value="${r.startDate || todayStr}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:12px;">종료일</label>
+                  <input type="date" class="form-input" id="editMedRangeEnd" value="${r.endDate || todayStr}" />
+                </div>
+              </div>
+              <div id="editMedDaysFields" class="form-row" style="display:none;">
+                <div>
+                  <label class="form-label" style="font-size:12px;">시작일</label>
+                  <input type="date" class="form-input" id="editMedDaysStart" value="${r.startDate || todayStr}" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:12px;">복용 일수 (일)</label>
+                  <input type="number" min="1" max="365" class="form-input" id="editMedDaysCount" value="${r.durationDays || 3}" />
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">수정 완료</button>
+          `;
+          form.querySelectorAll('#editMedTimePills .pill-btn').forEach(b => b.addEventListener('click', () => {
+            selTime = b.dataset.t;
+            form.querySelectorAll('#editMedTimePills .pill-btn').forEach(x => x.classList.toggle('active', x === b));
+          }));
+          form.querySelectorAll('#editMedModePills .pill-btn').forEach(b => b.addEventListener('click', () => {
+            selMode = b.dataset.m;
+            form.querySelectorAll('#editMedModePills .pill-btn').forEach(x => x.classList.toggle('active', x === b));
+            form.querySelector('#editMedRangeFields').style.display = selMode === 'range' ? 'grid' : 'none';
+            form.querySelector('#editMedDaysFields').style.display = selMode === 'days' ? 'grid' : 'none';
+          }));
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const name = form.querySelector('#editMedName').value.trim();
+            const memo = form.querySelector('#editMedMemo').value.trim();
+            if (!name) return showAlert(editAlert, '약 이름을 입력해 주세요.', 'error');
+            const periodRes = buildMedicationPeriod(
+              selMode,
+              form.querySelector('#editMedRangeStart').value,
+              form.querySelector('#editMedRangeEnd').value,
+              form.querySelector('#editMedDaysStart').value,
+              form.querySelector('#editMedDaysCount').value
+            );
+            if (!periodRes.ok) return showAlert(editAlert, periodRes.error, 'error');
+            r.name = name; r.memo = memo; r.timeOfDay = selTime;
+            Object.assign(r, periodRes.data);
+            saveState(); editModal.classList.remove('open'); onRefresh();
+          });
+        }
+
+        editContainer.appendChild(form);
+        editModal.classList.add('open');
+      }
+
+      // ---------- Injection Modal ----------
+      const injectionModal = document.getElementById('injectionModal');
+      const injectionAlert = document.getElementById('injectionAlert');
+      const injTypeSelect = document.getElementById('injTypeSelect');
+      const injCustomName = document.getElementById('injCustomName');
+      const injDoseInput = document.getElementById('injDose');
+      const injPrecisionCheck = document.getElementById('injPrecisionCheck');
+
+      bindDoseStepper(
+        injDoseInput,
+        document.getElementById('injDoseMinus'),
+        document.getElementById('injDosePlus'),
+        injPrecisionCheck
+      );
+
+      injTypeSelect.addEventListener('change', () => {
+        injCustomName.style.display = injTypeSelect.value === '__custom__' ? 'block' : 'none';
+      });
+
+      function openInjectionModal(dateOverride) {
+        clearAlert(injectionAlert);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('injDate').value = dateOverride || todayStr;
+        document.getElementById('injTime').value = `${hh}:${mm}`;
+        injectionModal.classList.add('open');
+      }
+
+      document.getElementById('closeInjectionBtn').addEventListener('click', () => injectionModal.classList.remove('open'));
+      injectionModal.addEventListener('click', e => { if (e.target === injectionModal) injectionModal.classList.remove('open'); });
+
+      document.getElementById('form-injection').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('injDate').value;
+        const time = document.getElementById('injTime').value;
+        const name = injTypeSelect.value === '__custom__' ? injCustomName.value.trim() : injTypeSelect.value;
+        const rawDose = parseFloat(injDoseInput.value);
+        const err = validateInjection(date, time, name, rawDose);
+        if (err) return showAlert(injectionAlert, err, 'error');
+        const factor = injPrecisionCheck.checked ? 100 : 10;
+        const dose = Math.round(rawDose * factor) / factor;
+        state.injections.push({ id: genId(), date, time, name, dose });
+        saveState();
+        injectionModal.classList.remove('open');
+        switchTab(currentTab);
+      });
+
+      // ---------- Settings / Backup Modal ----------
+      const settingsModal = document.getElementById('settingsModal');
+      const settingsAlert = document.getElementById('settingsAlert');
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        clearAlert(settingsAlert);
+        settingsModal.classList.add('open');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+      settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `peachlog-backup-${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showAlert(settingsAlert, 'JSON 백업 파일이 다운로드되었습니다.', 'success');
+      });
+
+      const fileInput = document.getElementById('importJsonFile');
+      document.getElementById('importJsonTriggerBtn').addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+            const cycle = parseInt(parsed.injectionCycleDays, 10);
+            state = {
+              glucose: normalizeGlucose(parsed.glucose),
+              weight: Array.isArray(parsed.weight) ? parsed.weight : [],
+              bp: Array.isArray(parsed.bp) ? parsed.bp : [],
+              periods: normalizePeriods(parsed.periods),
+              periodFlows: (parsed.periodFlows && typeof parsed.periodFlows === 'object' && !Array.isArray(parsed.periodFlows)) ? parsed.periodFlows : {},
+              calendarNotes: normalizeCalendarNotes(parsed.calendarNotes),
+              injections: Array.isArray(parsed.injections) ? parsed.injections : [],
+              injectionCycleDays: (!isNaN(cycle) && cycle >= 1 && cycle <= 90) ? cycle : 7,
+              medications: normalizeMedications(parsed.medications),
+              medicationLogs: (parsed.medicationLogs && typeof parsed.medicationLogs === 'object' && !Array.isArray(parsed.medicationLogs)) ? parsed.medicationLogs : {}
+            };
+            saveState();
+            switchTab(currentTab);
+            showAlert(settingsAlert, 'JSON 데이터를 성공적으로 불러왔습니다.', 'success');
+          } catch (err) {
+            showAlert(settingsAlert, '올바른 JSON 백업 파일이 아닙니다.', 'error');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        if (!confirm('현재 데이터를 샘플 데이터로 덮어쓸까요?')) return;
+        state = createSampleData();
+        saveState();
+        switchTab(currentTab);
+        showAlert(settingsAlert, '샘플 데이터를 채웠습니다.', 'success');
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (!confirm('저장된 모든 건강 기록을 삭제할까요?')) return;
+        state = { glucose: [], weight: [], bp: [], periods: [], periodFlows: {}, calendarNotes: {}, injections: [], injectionCycleDays: 7, medications: [], medicationLogs: {} };
+        saveState();
+        switchTab(currentTab);
+        showAlert(settingsAlert, '모든 기록이 초기화되었습니다.', 'success');
+      });
+
+      // ---------- Initial Render ----------
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
